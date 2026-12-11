@@ -1,29 +1,43 @@
 import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import HomeScreen from '../screens/HomeScreen';
-import DetailsScreen from '../screens/DetailsScreen';
-
-export type RootStackParamList = {
-  Home: undefined;
-  Details: { title: string } | undefined;
-};
+import AlarmListScreen from '../screens/AlarmListScreen';
+import AlarmRingingScreen from '../screens/AlarmRingingScreen';
+import CreateEditAlarmScreen from '../screens/CreateEditAlarmScreen';
+import {
+  flushPendingNavigation,
+  navigationRef,
+  RootStackParamList,
+} from './navigationRef';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 export function RootNavigator() {
   return (
-    <NavigationContainer>
-      <Stack.Navigator initialRouteName="Home">
+    <NavigationContainer ref={navigationRef} onReady={flushPendingNavigation}>
+      <Stack.Navigator initialRouteName="AlarmList">
         <Stack.Screen
-          name="Home"
-          component={HomeScreen}
-          options={{ title: 'AI Video' }}
+          name="AlarmList"
+          component={AlarmListScreen}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
-          name="Details"
-          component={DetailsScreen}
-          options={{ title: 'Details' }}
+          name="CreateEditAlarm"
+          component={CreateEditAlarmScreen}
+          options={({ route }) => ({
+            title: route.params?.alarmId ? 'Edit Alarm' : 'New Alarm',
+            headerShadowVisible: false,
+            headerStyle: { backgroundColor: '#F8FAFC' },
+          })}
+        />
+        <Stack.Screen
+          name="AlarmRinging"
+          component={AlarmRingingScreen}
+          options={{
+            headerShown: false,
+            gestureEnabled: false,
+            presentation: 'fullScreenModal',
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>
