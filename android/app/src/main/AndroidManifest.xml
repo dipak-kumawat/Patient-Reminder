@@ -1,12 +1,31 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Required on Android 13+ (API 33+) to display alarm and task notifications -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Required on Android 12+ (API 31+) to schedule exact AlarmManager alarms -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- Required on Android 14+ (API 34+) to launch the full-screen alarm screen over lock screen -->
     <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+
+    <!-- Required to restore scheduled alarms and rebuild the queue after device reboot -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
+    <!-- Required to keep CPU awake briefly while AlarmReceiver starts AlarmService -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+
+    <!-- Required for tactile alarm vibration -->
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- Required for Android 9+ (API 28+) to run the ringing AlarmService in foreground -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!-- Required on Android 14+ (API 34+) for foreground service playing alarm media/audio -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+    <!-- Allows guiding user to exempt the app from battery optimization for reliable alarms -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
 
     <application
       android:name=".MainApplication"
@@ -15,7 +34,6 @@
       android:roundIcon="@mipmap/ic_launcher_round"
       android:allowBackup="false"
       android:theme="@style/AppTheme"
-      android:usesCleartextTraffic="${usesCleartextTraffic}"
       android:supportsRtl="true">
       <activity
         android:name=".MainActivity"
@@ -33,17 +51,30 @@
       </activity>
 
       <service
-        android:name=".alarm.AlarmRescheduleService"
+        android:name=".alarm.AlarmService"
+        android:enabled="true"
+        android:exported="false"
+        android:foregroundServiceType="mediaPlayback" />
+
+      <service
+        android:name=".alarm.RollingSyncService"
+        android:enabled="true"
         android:exported="false" />
 
       <receiver
-        android:name=".alarm.AlarmBootReceiver"
+        android:name=".alarm.AlarmReceiver"
+        android:enabled="true"
+        android:exported="false" />
+
+      <receiver
+        android:name=".alarm.BootReceiver"
         android:enabled="true"
         android:exported="true">
         <intent-filter>
           <action android:name="android.intent.action.BOOT_COMPLETED" />
           <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
           <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+          <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
           <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
           <action android:name="android.intent.action.TIME_SET" />
           <action android:name="android.intent.action.TIMEZONE_CHANGED" />
